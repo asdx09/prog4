@@ -1,0 +1,62 @@
+a develop mappába futtatni: docker-compose up -d
+
+spring data jpa:
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+
+mapper:
+		<dependency>
+			<groupId>org.modelmapper</groupId>
+			<artifactId>modelmapper</artifactId>
+			<version>3.2.4</version>
+		</dependency>
+
+validation:
+		<dependency>
+    			<groupId>org.springframework.boot</groupId>
+    			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+
+
+application yaml:
+spring:
+  application:
+    name: zh
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5435/course_db
+    username: course_manager
+    password: Secret12345678.
+server:
+  port: 8082
+
+
+angular:
+npm install
+ng serve
+
+app.routes.ts
+app.config.ts
+header/courselist ts html
+
+
+dokcerfile:
+
+# ---------- 1. lépés: build ----------
+FROM maven:3-eclipse-temurin-21 AS build
+WORKDIR /build
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -q package -DskipTests
+
+# ---------- 2. lépés: futtatható image ----------
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /build/target/*.jar app.jar
+EXPOSE 8082
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+docker build -t zh-backend .
